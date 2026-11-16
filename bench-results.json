@@ -1,0 +1,10 @@
+{
+  "runs": 40,
+  "document_pages": 5,
+  "chunks": 16,
+  "p50_ms": 4.25,
+  "p95_ms": 5.35,
+  "min_ms": 3.91,
+  "max_ms": 6.67,
+  "mode": "extractive"
+}

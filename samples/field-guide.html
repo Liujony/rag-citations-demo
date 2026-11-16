@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citations Field Guide</title>
+<style>
+  @page { size: A4; margin: 28mm 24mm; }
+  html, body { margin: 0; padding: 0; }
+  body { font: 12.5pt/1.65 Georgia, "Times New Roman", serif; color: #1b2330; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .kicker { font: 600 8.5pt/1.4 Helvetica, Arial, sans-serif; letter-spacing: .02em;
+            text-transform: uppercase; color: #7a869a; margin-bottom: 18px; }
+  h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 10px; letter-spacing: -.01em; }
+  h2 { font-size: 15pt; margin: 26px 0 8px; }
+  p { margin: 0 0 12px; }
+  .lede { font-size: 13.5pt; color: #39465a; }
+  .rule { height: 3px; width: 56px; background: #2f6feb; margin: 22px 0; }
+  ul { margin: 6px 0 14px 18px; padding: 0; }
+  li { margin-bottom: 8px; }
+  .note { border-left: 3px solid #2f6feb; padding: 10px 0 10px 14px; color: #39465a;
+          font-size: 11.5pt; margin: 16px 0; }
+  .footer { margin-top: 30px; font: 9pt/1.4 Helvetica, Arial, sans-serif; color: #8a94a6; }
+  code { font: 11pt/1.4 ui-monospace, Menlo, monospace; background: #f2f4f8; padding: 1px 4px; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="kicker">Field guide · 2026 edition</div>
+  <h1>Retrieval, Citations,<br>and Trust</h1>
+  <div class="rule"></div>
+  <p class="lede">How to make a document assistant answer in a way a reader can check:
+  one claim, one page number, one click.</p>
+  <h2>Why this guide exists</h2>
+  <p>Most document assistants fail politely. They produce a fluent paragraph that is
+  almost right, and the reader has no way to tell where it came from. A citation changes
+  the job from "trust the model" to "check the sentence", which is a task people are
+  already good at.</p>
+  <p>The target latency budget for a single answer is three seconds end to end on a
+  laptop, including retrieval and generation. Anything slower and reviewers stop asking
+  follow-up questions.</p>
+  <div class="footer">Page 1 of 5</div>
+</section>
+
+<section class="page">
+  <div class="kicker">Part one · the signal</div>
+  <h2>Why citations matter</h2>
+  <p>A citation lets a reader verify a claim in one click. That single affordance changes
+  the review loop: instead of re-reading the whole document, the reader checks one page,
+  accepts or rejects the sentence, and moves on.</p>
+  <p>Citations also change the model's behavior. When the prompt says that every sentence
+  must carry a page number that exists in the retrieved context, the model stops
+  paraphrasing from memory and starts quoting what it was given.</p>
+  <div class="note">A citation that cannot be resolved to a retrieved page is worse than
+  no citation: it looks authoritative and is unverifiable.</div>
+  <p>The format matters less than the invariant. Numbered markers in square brackets are
+  enough, as long as the number is a real page of the uploaded document and the reader can
+  jump to the sentence behind it.</p>
+  <div class="footer">Page 2 of 5</div>
+</section>
+
+<section class="page">
+  <div class="kicker">Part two · the unit</div>
+  <h2>Chunking for verifiable answers</h2>
+  <p>Chunks are three sentences with one sentence of overlap. The overlap keeps a fact
+  that straddles a split from disappearing, without inflating the number of chunks much.</p>
+  <p>Chunks never cross a page boundary. This is the least clever decision in the system
+  and the one that makes citations reliable: every chunk has exactly one page number, so
+  every citation has exactly one meaning.</p>
+  <ul>
+    <li>Sentence splitting keeps abbreviations and decimals intact.</li>
+    <li>Empty pages are skipped, but page numbers are preserved.</li>
+    <li>A chunk that is shorter than twelve words is merged into its neighbour.</li>
+  </ul>
+  <p>Do not optimise chunk size for the model. Optimise it for the reader who has to check
+  the citation.</p>
+  <div class="footer">Page 3 of 5</div>
+</section>
+
+<section class="page">
+  <div class="kicker">Part three · the score</div>
+  <h2>A retriever you can explain</h2>
+  <p>The retriever uses BM25 with k1 = 1.5 and b = 0.75. These are the usual defaults and
+  they are good enough for a five-page document; the point of the demo is the citation
+  path, not a leaderboard score.</p>
+  <p>The default top-k is four chunks. Four is small enough that the prompt stays short
+  and large enough that the right page is usually present.</p>
+  <p>Ranking is reported per chunk, not per document. A page hit at rank three is still a
+  page hit, and hit@3 is the number worth tracking when you tune chunk size.</p>
+  <div class="note">If the top chunk scores below the minimum threshold, answer with
+  "not in this document" instead of guessing.</div>
+  <div class="footer">Page 4 of 5</div>
+</section>
+
+<section class="page">
+  <div class="kicker">Part four · the failure</div>
+  <h2>Failure modes, ranked</h2>
+  <p>The most common failure is a correct answer with a wrong page number. The sentence is
+  right, the citation points one page too far, and the reader loses trust in everything
+  else on the screen.</p>
+  <p>The citation guard drops any page number that was not retrieved, and marks the answer
+  as partially supported when fewer than half of its sentences still have a citation.</p>
+  <p>The second failure is a confident answer to a question the document never addresses.
+  A minimum retrieval score turns that into an honest "not found" instead of a paragraph
+  of plausible filler.</p>
+  <p>Everything else is cosmetic. Fix the page numbers first.</p>
+  <div class="footer">Page 5 of 5</div>
+</section>
+
+</body>
+</html>

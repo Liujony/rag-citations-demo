@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 769" width="1280" height="769" role="img" aria-label="rag-citations-demo metrics: 9 of 10 citation page hits, 4.25 ms p50, zero API keys">
+  <defs>
+    <style>
+      .bg { fill: #f7f8fa; }
+      .card { fill: #ffffff; stroke: #d7dde7; stroke-width: 1.2; }
+      .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
+      .s { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; fill: #64748b; }
+      .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; letter-spacing: .14em; fill: #8a94a6; }
+      .big { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 84px; font-weight: 700; letter-spacing: -.04em; fill: #0f172a; }
+      .unit { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 26px; font-weight: 600; fill: #475569; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="769"/>
+
+  <text class="label" x="64" y="72">RAG-CITATIONS-DEMO · MEASURED, NOT ASSERTED</text>
+  <text class="t" x="64" y="118" style="font-size:30px;font-weight:650;letter-spacing:-.01em">Every claim carries a page. These are the numbers.</text>
+
+  <rect class="card" x="64" y="168" width="368" height="288" rx="16"/>
+  <text class="label" x="92" y="208">CITATION QUALITY</text>
+  <text class="big" x="88" y="316">9/10</text>
+  <text class="s" x="92" y="356">answers cite an expected page</text>
+  <text class="s" x="92" y="380">10-question set, 5-page PDF</text>
+  <text class="m" x="92" y="424">make eval → eval-results.json</text>
+
+  <rect class="card" x="456" y="168" width="368" height="288" rx="16"/>
+  <text class="label" x="484" y="208">LATENCY</text>
+  <text x="480" y="316"><tspan class="big">4.25</tspan><tspan class="unit" dx="12">ms p50</tspan></text>
+  <text class="s" x="484" y="356">POST /api/ask, local, 40 runs</text>
+  <text class="s" x="484" y="380">p95 5.35 ms · extractive mode</text>
+  <text class="m" x="484" y="424">make bench → bench-results.json</text>
+
+  <rect class="card" x="848" y="168" width="368" height="288" rx="16"/>
+  <text class="label" x="876" y="208">TO RUN IT</text>
+  <text x="872" y="316"><tspan class="big">0</tspan><tspan class="unit" dx="12">keys</tspan></text>
+  <text class="s" x="876" y="356">no model call, no account</text>
+  <text class="s" x="876" y="380">an LLM path is opt-in</text>
+  <text class="m" x="876" y="424">make dev → localhost:8000</text>
+
+  <rect class="card" x="64" y="486" width="1152" height="214" rx="16"/>
+  <text class="label" x="92" y="524">WHAT IS BEING MEASURED</text>
+  <text class="s" x="92" y="558">Citation page hit: an answer cites a page that the 10-question set marks as correct.</text>
+  <text class="s" x="92" y="586">Latency: end-to-end HTTP request on the sample PDF, median of 40 runs, this laptop.</text>
+  <text class="s" x="92" y="614">One miss in ten is a lexical gap ("cites" vs "citation"), left in the results on purpose.</text>
+  <text class="s" x="92" y="660">Reproduce: git clone → make install → make test &amp;&amp; make eval &amp;&amp; make bench.</text>
+  <text class="m" x="92" y="684">Numbers from eval-results.json and bench-results.json, committed to the repo.</text>
+</svg>

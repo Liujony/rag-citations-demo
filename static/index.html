@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citations — ask a PDF, get page numbers</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <strong>Citations</strong>
+        <span class="tagline">upload a PDF · ask · every claim gets a page</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="mode-badge" class="badge">extractive · no key needed</span>
+      <a class="ghost" href="/docs" target="_blank" rel="noreferrer">API</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Document</h2>
+        <label id="dropzone" class="dropzone" for="file-input">
+          <input id="file-input" type="file" accept="application/pdf" hidden>
+          <span class="dz-icon" aria-hidden="true">↑</span>
+          <span class="dz-title">Drop a PDF here</span>
+          <span class="dz-sub">or click to choose · max 20 MB</span>
+        </label>
+        <div id="doc-meta" class="doc-meta hidden">
+          <div class="doc-name" id="doc-name"></div>
+          <div class="doc-stats" id="doc-stats"></div>
+        </div>
+        <button id="sample-btn" class="secondary">Load the sample document</button>
+        <p class="hint">Nothing leaves this process: text is extracted, chunked and scored locally.</p>
+      </section>
+
+      <section class="card tight">
+        <h2>How an answer is built</h2>
+        <ol class="steps">
+          <li><b>Chunk</b> 3 sentences, 1 overlap, never across pages</li>
+          <li><b>Rank</b> BM25, top 4 chunks</li>
+          <li><b>Cite</b> sentence → page, then guard the page numbers</li>
+        </ol>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty" id="empty-state">
+          <h1>Answers you can check.</h1>
+          <p>Upload a PDF, then ask a question. Each sentence in the answer carries the page
+             it came from, and the retrieved passages stay on screen.</p>
+          <div class="chips" id="suggestions"></div>
+        </div>
+      </div>
+
+      <form id="ask-form" class="composer">
+        <input id="question" type="text" autocomplete="off"
+               placeholder="Ask something the document can answer…" maxlength="600">
+        <button id="ask-btn" type="submit">Ask</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

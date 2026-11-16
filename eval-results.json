@@ -1,0 +1,180 @@
+{
+  "document": "citations-field-guide.pdf",
+  "pages": 5,
+  "chunks": 16,
+  "questions": 10,
+  "page_hit_at_3": "9/10",
+  "cited_page_hit": "9/10",
+  "rows": [
+    {
+      "question": "What BM25 parameters does the retriever use?",
+      "expected": [
+        4
+      ],
+      "retrieved": [
+        4
+      ],
+      "cited": [
+        4
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "How many sentences are in each chunk?",
+      "expected": [
+        3
+      ],
+      "retrieved": [
+        3,
+        3,
+        3
+      ],
+      "cited": [
+        3
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "How much overlap is there between chunks?",
+      "expected": [
+        3
+      ],
+      "retrieved": [
+        3,
+        3,
+        4
+      ],
+      "cited": [
+        3
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "Do chunks cross page boundaries?",
+      "expected": [
+        3
+      ],
+      "retrieved": [
+        3,
+        3,
+        4
+      ],
+      "cited": [
+        3,
+        3
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "What is the default top-k?",
+      "expected": [
+        4
+      ],
+      "retrieved": [
+        4,
+        4,
+        4
+      ],
+      "cited": [
+        4
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "What is the most common failure mode?",
+      "expected": [
+        5
+      ],
+      "retrieved": [
+        5,
+        5
+      ],
+      "cited": [
+        5,
+        5
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "What does the citation guard do with an unknown page number?",
+      "expected": [
+        5
+      ],
+      "retrieved": [
+        5,
+        5,
+        2
+      ],
+      "cited": [
+        5
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "Why do citations matter?",
+      "expected": [
+        2
+      ],
+      "retrieved": [
+        2,
+        2,
+        5
+      ],
+      "cited": [
+        2
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": false
+    },
+    {
+      "question": "What is the latency budget for an answer?",
+      "expected": [
+        1
+      ],
+      "retrieved": [
+        1,
+        1,
+        5
+      ],
+      "cited": [
+        1,
+        5
+      ],
+      "page_hit_at_3": true,
+      "cited_page_hit": true,
+      "answer_contains_expected": true
+    },
+    {
+      "question": "What happens when the model cites a page that was not retrieved?",
+      "expected": [
+        5
+      ],
+      "retrieved": [
+        2,
+        3,
+        2
+      ],
+      "cited": [
+        2
+      ],
+      "page_hit_at_3": false,
+      "cited_page_hit": false,
+      "answer_contains_expected": true
+    }
+  ]
+}

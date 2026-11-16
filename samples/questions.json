@@ -1,0 +1,52 @@
+[
+  {
+    "question": "What BM25 parameters does the retriever use?",
+    "expected_pages": [4],
+    "must_include": "k1"
+  },
+  {
+    "question": "How many sentences are in each chunk?",
+    "expected_pages": [3],
+    "must_include": "three sentences"
+  },
+  {
+    "question": "How much overlap is there between chunks?",
+    "expected_pages": [3],
+    "must_include": "overlap"
+  },
+  {
+    "question": "Do chunks cross page boundaries?",
+    "expected_pages": [3],
+    "must_include": "page"
+  },
+  {
+    "question": "What is the default top-k?",
+    "expected_pages": [4],
+    "must_include": "four"
+  },
+  {
+    "question": "What is the most common failure mode?",
+    "expected_pages": [5],
+    "must_include": "wrong page"
+  },
+  {
+    "question": "What does the citation guard do with an unknown page number?",
+    "expected_pages": [5],
+    "must_include": "drops"
+  },
+  {
+    "question": "Why do citations matter?",
+    "expected_pages": [2],
+    "must_include": "verify"
+  },
+  {
+    "question": "What is the latency budget for an answer?",
+    "expected_pages": [1],
+    "must_include": "three seconds"
+  },
+  {
+    "question": "What happens when the model cites a page that was not retrieved?",
+    "expected_pages": [5],
+    "must_include": "page"
+  }
+]
