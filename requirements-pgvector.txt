@@ -1,0 +1,3 @@
+# Optional extra for `--retrieval pgvector` (the Postgres client; the server comes from
+# docker-compose.yml). Lazy-imported, so the default bm25 path never needs it.
+psycopg[binary]>=3.1

@@ -35,6 +35,8 @@ class AskResponse(BaseModel):
     retrieved: List[RetrievedChunk]
     latency_ms: float
     invalid_citations: List[int] = []
+    retrieval: str = "bm25"
+    fallback_reason: Optional[str] = None
 
 
 class DocumentResponse(BaseModel):

@@ -40,10 +40,29 @@ class Settings:
     llm_api_key: str = ""
     llm_model: str = ""
     llm_timeout_s: float = 20.0
+    # Mode axes. Defaults keep the zero-dependency path exactly as documented.
+    retrieval: str = "bm25"      # bm25 | pgvector
+    answerer: str = "extractive"  # extractive | openai | anthropic
+    embedder: str = "local"      # local | openai (only meaningful for pgvector)
+    pg_dsn: str = ""
+    # What backs pgvector mode: the real Postgres store, or an in-process exact-cosine fake
+    # with the same interface (offline tests and the "pgvector-local-embed" eval run).
+    vector_store: str = "pgvector"  # pgvector | memory
 
     @property
     def llm_enabled(self) -> bool:
         return bool(self.llm_base_url and self.llm_model)
+
+    @property
+    def pgvector_enabled(self) -> bool:
+        return self.retrieval == "pgvector"
+
+
+def _choice(name: str, default: str, allowed: tuple) -> str:
+    raw = os.environ.get(name, default).strip().lower() or default
+    if raw not in allowed:
+        raise ValueError(f"{name}={raw!r} is not one of {allowed}")
+    return raw
 
 
 def load_settings() -> Settings:
@@ -58,4 +77,9 @@ def load_settings() -> Settings:
         llm_api_key=os.environ.get("RAG_LLM_API_KEY", "").strip(),
         llm_model=os.environ.get("RAG_LLM_MODEL", "").strip(),
         llm_timeout_s=_float("RAG_LLM_TIMEOUT_S", 20.0),
+        retrieval=_choice("RAG_RETRIEVAL", "bm25", ("bm25", "pgvector")),
+        answerer=_choice("RAG_ANSWERER", "extractive", ("extractive", "openai", "anthropic")),
+        embedder=_choice("RAG_EMBEDDER", "local", ("local", "openai")),
+        pg_dsn=os.environ.get("RAG_PG_DSN", "").strip(),
+        vector_store=_choice("RAG_VECTOR_STORE", "pgvector", ("pgvector", "memory")),
     )

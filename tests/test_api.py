@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.version import __version__
 
 SAMPLE = Path(__file__).resolve().parent.parent / "samples" / "citations-field-guide.pdf"
 
@@ -29,6 +30,44 @@ def test_health_reports_mode(client: TestClient):
     body = client.get("/api/health").json()
     assert body["status"] == "ok"
     assert body["mode"] in {"extractive", "llm"}
+
+
+def test_health_reports_version_and_uptime(client: TestClient):
+    body = client.get("/api/health").json()
+    assert body["version"] == __version__
+    assert isinstance(body["uptime_s"], (int, float))
+    assert body["uptime_s"] >= 0
+
+
+def test_eval_endpoint_returns_the_artifact(client: TestClient):
+    response = client.get("/api/eval")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["questions"] == 10
+    assert len(body["rows"]) == 10
+    assert body["page_hit_at_3"] == "9/10"
+    assert body["cited_page_hit"] == "9/10"
+    row = body["rows"][0]
+    assert {
+        "question",
+        "expected",
+        "retrieved",
+        "cited",
+        "page_hit_at_3",
+        "cited_page_hit",
+    } <= row.keys()
+
+
+def test_eval_missing_artifact_is_a_json_404(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    import app.main as main
+
+    monkeypatch.setattr(main, "EVAL_RESULTS", tmp_path / "missing.json")
+    response = client.get("/api/eval")
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("application/json")
+    assert "make eval" in response.json()["detail"]
 
 
 def test_upload_indexes_pages_and_chunks(client: TestClient):

@@ -15,6 +15,9 @@ const sampleBtn = $('#sample-btn');
 const fileInput = $('#file-input');
 const dropzone = $('#dropzone');
 const suggestions = $('#suggestions');
+const evalStatus = $('#eval-status');
+const evalSummary = $('#eval-summary');
+const evalRows = $('#eval-rows');
 
 const SUGGESTED = [
   'What BM25 parameters does the retriever use?',
@@ -59,6 +62,27 @@ function renderSources(retrieved) {
     </div>`).join('')}</div>`;
 }
 
+// Mode labels. `mode` is the answerer (extractive | openai | anthropic | llm); `retrieval`
+// is bm25 | pgvector. Every non-extractive answerer has its citations validated server-side.
+const ANSWERER_LABEL = {
+  llm: 'LLM answer · citations checked',
+  openai: 'OpenAI answer · citations validated',
+  anthropic: 'Claude answer · citations validated',
+  extractive: 'extractive answer · no model call',
+};
+
+function answerLabel(data) {
+  const retrieval = data.retrieval && data.retrieval !== 'bm25' ? ` · ${data.retrieval} retrieval` : '';
+  return (ANSWERER_LABEL[data.mode] || ANSWERER_LABEL.extractive) + retrieval;
+}
+
+function healthLabel(health) {
+  const retrieval = health.retrieval === 'pgvector' ? 'pgvector retrieval · ' : '';
+  const answerer = { llm: 'LLM mode · citations validated', openai: 'OpenAI mode · citations validated',
+    anthropic: 'Claude mode · citations validated' }[health.answerer || health.mode];
+  return retrieval + (answerer || 'extractive · no key needed');
+}
+
 function renderTurn(question, data) {
   const turn = document.createElement('div');
   turn.className = 'turn';
@@ -66,7 +90,7 @@ function renderTurn(question, data) {
     <div class="q"><span>${escapeHtml(question)}</span></div>
     <div class="answer">
       <div class="answer-head">
-        <span class="dot"></span>${data.mode === 'llm' ? 'LLM answer · citations checked' : 'extractive answer · no model call'}
+        <span class="dot"></span>${answerLabel(data)}
         ${data.supported ? '' : '<span class="badge unsupported">not supported by the document</span>'}
       </div>
       <div class="answer-text">${renderAnswerText(data.answer)}</div>
@@ -103,6 +127,45 @@ async function loadDemo() {
   const doc = await response.json();
   showDocument(doc);
   return doc;
+}
+
+/** "3, 3, 4" is noisy; show "p.3 ×2, p.4" and keep the count visible. */
+function formatPages(pages) {
+  if (!Array.isArray(pages) || pages.length === 0) return 'none';
+  const counts = new Map();
+  pages.forEach((page) => counts.set(page, (counts.get(page) || 0) + 1));
+  return [...counts.entries()]
+    .map(([page, count]) => `p.${page}${count > 1 ? ` ×${count}` : ''}`)
+    .join(', ');
+}
+
+/** Read-only eval panel: the same artifact `make eval` writes. */
+async function loadEval() {
+  try {
+    const response = await fetch('/api/eval');
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.detail || 'Eval artifact is unavailable.');
+    evalStatus.textContent = `cited ${body.cited_page_hit}`;
+    evalStatus.classList.add('ok');
+    evalSummary.innerHTML = `${body.questions} questions · ${body.pages} pages · ${body.chunks} chunks ·
+      page hit@3 <b>${escapeHtml(body.page_hit_at_3)}</b>`;
+    evalRows.innerHTML = body.rows.map((row) => `
+      <div class="eval-row ${row.cited_page_hit ? '' : 'miss'}"
+           title="page hit@3: ${row.page_hit_at_3 ? 'yes' : 'no'} · cited: ${row.cited_page_hit ? 'yes' : 'no'}">
+        <div class="eval-q"><span class="eval-dot" aria-hidden="true"></span><span>${escapeHtml(row.question)}</span></div>
+        <div class="eval-pages">
+          <span>retrieved <b>${escapeHtml(formatPages(row.retrieved))}</b></span>
+          <span>cited <b>${escapeHtml(formatPages(row.cited))}</b></span>
+          <span class="${row.page_hit_at_3 ? '' : 'eval-no'}">hit@3 <b>${row.page_hit_at_3 ? 'yes' : 'no'}</b></span>
+        </div>
+        ${row.cited_page_hit ? '' : `<div class="eval-miss">expected ${escapeHtml(formatPages(row.expected))} · retrieval hit@3 ${row.page_hit_at_3 ? 'yes' : 'no'}</div>`}
+      </div>`).join('');
+  } catch (error) {
+    evalStatus.textContent = 'n/a';
+    evalStatus.classList.add('warn');
+    evalSummary.textContent = error.message;
+    evalRows.innerHTML = '';
+  }
 }
 
 async function upload(file) {
@@ -194,11 +257,10 @@ SUGGESTED.forEach((text) => {
 });
 
 (async function start() {
+  loadEval();
   try {
     const health = await fetch('/api/health').then((r) => r.json());
-    modeBadge.textContent = health.mode === 'llm'
-      ? 'LLM mode · citations validated'
-      : 'extractive · no key needed';
+    modeBadge.textContent = healthLabel(health);
   } catch { /* the badge is cosmetic */ }
 
   if (new URLSearchParams(location.search).get('demo') === '1') {

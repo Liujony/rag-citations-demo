@@ -6,7 +6,7 @@ import json
 import re
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .chunking import Chunk, is_heading
@@ -23,6 +23,10 @@ class Answer:
     mode: str
     citations: List[Dict[str, object]]
     supported: bool
+    # Set by the SDK answerers: page numbers the model cited that were not retrieved
+    # (already stripped from `text`), and why the extractive fallback was used, if it was.
+    invalid: List[int] = field(default_factory=list)
+    error: str = ""
 
 
 def _sentence_score(sentence: str, question_terms: Sequence[str]) -> float:

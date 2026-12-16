@@ -1,0 +1,2 @@
+# Optional extra for `--answerer anthropic`.
+anthropic>=0.40

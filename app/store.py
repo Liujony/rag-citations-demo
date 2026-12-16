@@ -1,4 +1,8 @@
-"""In-memory document store. One process, one upload at a time, no database."""
+"""In-memory document store. One process, one upload at a time, no database.
+
+The document registry lives in memory in every mode. In ``pgvector`` mode each document
+also carries a :class:`~app.hybrid.HybridRetriever` whose embeddings live in Postgres.
+"""
 
 from __future__ import annotations
 
@@ -6,10 +10,13 @@ import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import TYPE_CHECKING, Dict, List, Optional
 
 from .chunking import Chunk
 from .retrieval import BM25Index
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from .hybrid import HybridRetriever
 
 
 @dataclass
@@ -21,6 +28,7 @@ class Document:
     pages_with_text: int
     chunks: List[Chunk]
     index: BM25Index
+    hybrid: Optional["HybridRetriever"] = None
     created_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds")
     )

@@ -60,25 +60,46 @@ class BM25Index:
             for term, df in self._df.items()
         }
 
+    def _score(self, index: int, terms: Sequence[str]) -> float:
+        """Okapi BM25 for one document against the query terms."""
+        counts = Counter(self._doc_tokens[index])
+        length = self._doc_len[index] or 1
+        score = 0.0
+        for term in terms:
+            frequency = counts.get(term, 0)
+            if not frequency:
+                continue
+            idf = self._idf.get(term, 0.0)
+            denominator = frequency + self.k1 * (
+                1.0 - self.b + self.b * length / (self._avg_len or 1.0)
+            )
+            score += idf * (frequency * (self.k1 + 1.0)) / denominator
+        return score
+
     def search(self, query: str, top_k: int = 4) -> List[Hit]:
         terms = tokenize(query)
         if not terms or not self.chunks:
             return []
         scores: List[Tuple[int, float]] = []
-        for index, tokens in enumerate(self._doc_tokens):
-            counts = Counter(tokens)
-            length = self._doc_len[index] or 1
-            score = 0.0
-            for term in terms:
-                frequency = counts.get(term, 0)
-                if not frequency:
-                    continue
-                idf = self._idf.get(term, 0.0)
-                denominator = frequency + self.k1 * (
-                    1.0 - self.b + self.b * length / (self._avg_len or 1.0)
-                )
-                score += idf * (frequency * (self.k1 + 1.0)) / denominator
+        for index in range(len(self._doc_tokens)):
+            score = self._score(index, terms)
             if score > 0:
                 scores.append((index, score))
         scores.sort(key=lambda pair: pair[1], reverse=True)
         return [Hit(chunk=self.chunks[i], score=round(score, 4)) for i, score in scores[:top_k]]
+
+    def restricted(self, chunks: Sequence[Chunk], query: str) -> List[Hit]:
+        """BM25 over a subset of the indexed chunks, keeping the corpus-wide IDF.
+
+        Used by the hybrid retriever to rerank a vector candidate pool. Chunks with no
+        query term are returned with score 0 so the caller still sees the whole pool.
+        """
+        wanted = {chunk.chunk_id for chunk in chunks}
+        terms = tokenize(query)
+        hits: List[Hit] = []
+        for index, chunk in enumerate(self.chunks):
+            if chunk.chunk_id not in wanted:
+                continue
+            hits.append(Hit(chunk=chunk, score=round(self._score(index, terms), 4)))
+        hits.sort(key=lambda hit: (-hit.score, hit.chunk.chunk_id))
+        return hits
