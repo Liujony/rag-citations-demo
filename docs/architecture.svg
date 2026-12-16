@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 769" width="1280" height="769" role="img" aria-label="rag-citations-demo architecture: browser, FastAPI, ingest, BM25 retrieval, answer with citation guard">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 769" width="1280" height="769" role="img" aria-label="rag-citations-demo architecture: browser with eval panel, FastAPI, page-bounded ingest, BM25 retrieval, answer with citation guard">
   <defs>
     <style>
       .bg { fill: #f7f8fa; }
@@ -32,7 +32,7 @@
   <text class="s" x="53" y="204">drag &amp; drop a PDF</text>
   <text class="s" x="53" y="222">ask a question</text>
   <text class="s" x="53" y="240">click a citation chip</text>
-  <text class="s" x="53" y="258">read the source passage</text>
+  <text class="s" x="53" y="258">eval panel: 10 rows</text>
   <rect class="soft" x="53" y="274" width="194" height="34" rx="7"/>
   <text class="m" x="65" y="296">no build step</text>
 
@@ -43,7 +43,7 @@
   <text class="m" x="313" y="206">POST /api/documents</text>
   <text class="m" x="313" y="226">POST /api/ask</text>
   <text class="m" x="313" y="246">GET /api/demo</text>
-  <text class="m" x="313" y="266">GET /api/health</text>
+  <text class="m" x="313" y="266">GET /api/eval · /api/health</text>
   <text class="s" x="313" y="292">Pydantic validation,</text>
   <text class="s" x="313" y="308">20 MB upload cap</text>
 
@@ -113,6 +113,6 @@
   <text class="s" x="360" y="724">p50 /api/ask, 40 runs</text>
   <text class="num" x="680" y="704">0</text>
   <text class="s" x="680" y="724">API keys required</text>
-  <text class="num" x="960" y="704">17</text>
-  <text class="s" x="960" y="724">tests, 10-question eval</text>
+  <text class="num" x="960" y="704">20</text>
+  <text class="s" x="960" y="724">tests · 10-question eval</text>
 </svg>
